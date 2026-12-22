@@ -22,8 +22,8 @@ button:active{background:#ff8fb1}
 #paper p{white-space:pre-line}
 h2{font:700 34px "Dancing Script",cursive;color:#d6336c}
 #paper p{margin-top:10px}
-#paper p:nth-of-type(3){font-size:18px;font-weight:700;color:#d6336c}
-#paper p:nth-of-type(4){font:700 30px "Dancing Script",cursive;text-align:right;color:#1f6b45}
+#paper p.chuc{font-size:18px;font-weight:700;color:#d6336c}
+#paper p.ky{font:700 30px "Dancing Script",cursive;text-align:right;color:#1f6b45}
 #paper button{margin-top:14px;height:42px;padding:0 18px;font-size:14px;background:#d6336c}
 #again{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));height:44px;padding:0 20px;font-size:15px;background:#d6336c;white-space:nowrap}
 #view{position:fixed;inset:0;display:none;background:#2a1c22}
@@ -36,19 +36,25 @@ h2{font:700 34px "Dancing Script",cursive;color:#d6336c}
 <audio id="nhac" src="nhac.m4a" loop preload="auto"></audio>
 <canvas id="c"></canvas>
 <section id="lock" class="over">
- <h1>Gửi Em, My Daydream</h1>
+ <h1 id="chao"></h1>
  <p id="msg">Em Nhập Mật Khẩu Để Mở Quà Nhé 🎁</p>
  <div id="dots">♡♡♡♡</div><div id="pad"></div>
 </section>
 <div id="view"><video src="noel.mp4" muted loop playsinline preload="auto"></video><div id="mc"></div></div>
 <div id="wipe">❄️🎄❄️</div>
 <section id="card" class="over"><div id="paper">
- <h2>Merry Christmas 🥰</h2><p></p><p></p><p></p><p></p>
- <button id="hide">Ngắm Cảnh Noel 🎄</button>
+ <h2>Merry Christmas 🥰</h2> <button id="hide">Ngắm Cảnh Noel 🎄</button>
 </div></section>
 <button id="again">Đọc Lại Thiệp 💌</button>
 <script>
-const PASS="2412",TEXT=["Sắp đến ngày lễ Giáng Sinh, trời đã bắt đầu lạnh rồi, Em nhớ mặc áo ấm vào nhé ♡", "Anh gửi tới Em một vài lời chúc nho nhỏ. Chúc Em có một Giáng Sinh an lành, ấm áp, ngập tràn yêu thương cùng những điều hạnh phúc nhất. Mong Em sẽ luôn nở nụ cười xinh trên môi, và mong rằng những điều tốt đẹp sẽ đến bên Em.", "Giáng Sinh Vui Vẻ Nhé,\nMy Daydream!", "Your Love"];
+// ===== SỬA Ở ĐÂY =====
+const TEN="My Daydream";      // tên người nhận (nên dưới 15 ký tự)
+const KY_TEN="Your Love";    // chữ ký
+const PASS="2412";    // mật khẩu: đúng 4 chữ số
+const LOI_CHUC=["Sắp đến ngày lễ Giáng Sinh, trời đã bắt đầu lạnh rồi, Em nhớ mặc áo ấm vào nhé ♡", "Anh gửi tới Em một vài lời chúc nho nhỏ. Chúc Em có một Giáng Sinh an lành, ấm áp, ngập tràn yêu thương cùng những điều hạnh phúc nhất. Mong Em sẽ luôn nở nụ cười xinh trên môi, và mong rằng những điều tốt đẹp sẽ đến bên Em."];
+// =====================
+const TEXT=[...LOI_CHUC,'Giáng Sinh Vui Vẻ Nhé,\n'+TEN+'!',KY_TEN];
+document.querySelector('#chao').textContent='Gửi Em, '+TEN;
 const $=s=>document.querySelector(s),c=$('#c'),g=c.getContext('2d');
 let W,H,start=0,code='',timer,hearts=[];
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
@@ -64,12 +70,14 @@ function press(k){
 }
 function card(){
  $('#card').style.display='flex';$('#again').style.display='none';
- const ps=document.querySelectorAll('#paper p');clearInterval(timer);
+ document.querySelectorAll('#paper p').forEach(p=>p.remove());
+ const ps=TEXT.map((_,i)=>{const p=document.createElement('p');if(i===TEXT.length-2)p.className='chuc';if(i===TEXT.length-1)p.className='ky';$('#hide').before(p);return p});
+ clearInterval(timer);
  ps.forEach((p,i)=>{p.style.minHeight='';p.textContent=TEXT[i];p.style.minHeight=p.offsetHeight+'px';p.textContent=''});
  let l=0,i=0;timer=setInterval(()=>{if(l>=TEXT.length)return clearInterval(timer);ps[l].textContent=TEXT[l].slice(0,++i);if(i>=TEXT[l].length){l++;i=0}},40);
 }
 const vid=$('#view video');
-[...'Merry Christmas\n~My Daydream~'].forEach((ch,i)=>{if(ch==='\n'){$('#mc').append(document.createElement('br'));return}const e=document.createElement('span');e.textContent=ch;e.style.animationDelay=i*.1+'s';$('#mc').append(e)});
+[...'Merry Christmas\n~'+TEN+'~'].forEach((ch,i)=>{if(ch==='\n'){$('#mc').append(document.createElement('br'));return}const e=document.createElement('span');e.textContent=ch;e.style.animationDelay=i*.1+'s';$('#mc').append(e)});
 let busy=false;
 function wipe(swap){
  if(busy)return;busy=true;const w=$('#wipe');
@@ -101,7 +109,7 @@ function scene(){
  show(5,()=>{em('🎁',262,500,40);em('🎁',355,505,48);em('🎁',312,515,34)});
  show(6,()=>{g.fillStyle='#b3243b';g.beginPath();g.ellipse(150,565,115,34,0,0,7);g.fill();em('🧸',95,570,56);em('🐱',172,575,52);em('🎅',172,538,26);em('💤',212,532,20+Math.sin(t*2)*3)});
  show(7,()=>{em('🐧',330,590,44+Math.sin(t*3)*2);em('🍪',262,610,30);em('🥛',292,610,30)});
- show(8,()=>{g.font='700 48px "Dancing Script",cursive';g.textAlign='center';g.shadowColor='#ffb020';g.shadowBlur=18;g.fillStyle='#ffd36b';g.fillText('Merry Christmas',195,150);g.fillText('My Daydream ♡',195,660)});
+ show(8,()=>{g.font='700 48px "Dancing Script",cursive';g.textAlign='center';g.shadowColor='#ffb020';g.shadowBlur=18;g.fillStyle='#ffd36b';g.fillText('Merry Christmas',195,150);g.fillText(TEN+' ♡',195,660)});
 }
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;t=start?(now-start)/1000:0;
